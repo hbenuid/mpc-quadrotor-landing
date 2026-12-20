@@ -1,0 +1,19 @@
+[project]
+name = "mpc-landing"
+version = "0.1.0"
+description = "MPC-based autonomous quadrotor landing system"
+requires-python = ">=3.13"
+dependencies = [
+    "numpy",
+    "cvxpy",
+    "scipy",
+    "pyserial",
+    "paho-mqtt",
+]
+
+[tool.setuptools]
+packages = ["mpc_landing", "mpc_landing.mqtt"]
+
+[tool.setuptools.package-dir]
+mpc_landing = "."
+"mpc_landing.mqtt" = "mqtt"
