@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [tool.setuptools]
-py-modules = ["teleop", "dashboard", "mpc_pilot", "csv_logger", "battery", "plot_flight", "landing_stats"]
+py-modules = ["teleop", "dashboard", "mpc_pilot", "csv_logger", "battery", "plot_flight", "landing_stats", "replay_flight"]
 
 [project.scripts]
 hw-teleop = "teleop:main"
@@ -22,6 +22,7 @@ dashboard = "dashboard:main"
 mpc-pilot = "mpc_pilot:main"
 plot-flight = "plot_flight:main"
 landing-stats = "landing_stats:main"
+replay-flight = "replay_flight:main"
 
 [tool.uv.sources]
 mpc-landing = { workspace = true }

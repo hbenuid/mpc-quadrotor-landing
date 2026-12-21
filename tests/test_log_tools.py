@@ -36,3 +36,16 @@ def test_plot_flight_writes_every_figure(tmp_path, monkeypatch):
         "05_trajectory_overview.png",
         "summary.txt",
     ]
+
+
+def test_replay_flight_writes_frames_and_a_gif(tmp_path):
+    import replay_flight
+
+    frames = tmp_path / "frames"
+    n = replay_flight.render(
+        FLIGHT, start=13.0, end=16.0, fps=4, size_px=(200, 180),
+        out_gif=tmp_path / "replay.gif", frames_dir=frames,
+    )
+    # The log ends at touchdown (15.1 s); later frames hold the last sample.
+    assert n == len(list(frames.glob("*.png"))) == 12
+    assert (tmp_path / "replay.gif").stat().st_size > 0
