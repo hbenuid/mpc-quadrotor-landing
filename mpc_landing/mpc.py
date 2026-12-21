@@ -7,8 +7,10 @@ Model: 3D double integrator with gravity + vertical disturbance
 
 The disturbance state `d` is a constant bias on vertical acceleration,
 estimated each step from the prediction error. It absorbs model mismatch
-(battery drift, weight changes) so the optimizer plans around it —
-eliminating steady-state altitude error without an external integrator.
+(battery drift, weight changes) so the optimizer plans around it without an
+external integrator. Note that the input cost is still centred on the nominal
+hover input (ay = g), so a large bias leaves some steady-state altitude error;
+see docs/architecture.md, "Known limitations".
 
 Solves a finite-horizon QP at each timestep. Only the first control input
 is applied. Accelerations are converted to pitch/roll/throttle outside

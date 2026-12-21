@@ -1,20 +1,29 @@
 [project]
 name = "mpc-quadrotor-landing"
 version = "0.1.0"
-description = "MPC-based autonomous quadrotor landing system"
+description = "Offset-free MPC for autonomously landing a Crazyflie quadrotor on a moving ground robot"
+readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "sim",
     "mpc-landing",
     "mpc-hardware",
     "limo",
 ]
 
+[dependency-groups]
+dev = ["pytest"]
+
 [tool.uv.sources]
-sim = { workspace = true }
 mpc-landing = { workspace = true }
 mpc-hardware = { workspace = true }
 limo = { workspace = true }
 
 [tool.uv.workspace]
-members = ["mpc_landing", "sim", "hardware", "limo"]
+members = ["mpc_landing", "hardware", "limo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    # Expected: scipy warns when the XYZ Euler decomposition hits ±90° (see test_parser.py).
+    "ignore:Gimbal lock detected:UserWarning",
+]
