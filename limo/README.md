@@ -1,6 +1,6 @@
 # LIMO ground-vehicle control
 
-Keyboard + autonomous-pattern control for RASTIC's AgileX LIMO robots. Part of the `mpc-quadrotor-landing` project — the LIMO is (eventually) the moving platform the quadrotor lands on.
+Keyboard + autonomous-pattern control for RASTIC's AgileX LIMO robots. In this project the LIMO carries the landing pad and keeps driving (by hand, or in a circle or figure-8 pattern) while the quadrotor lands on it.
 
 ## Why our own stack (not the class's `limoRemoteControl.py`)
 
@@ -70,14 +70,14 @@ uv run limo-teleop --limo 814         # different robot
 
 | Key     | Action                                         |
 |---------|------------------------------------------------|
-| W / S   | Forward / back                                 |
-| A / D   | Turn left / right                              |
-| Space   | Stop                                           |
+| ↑ / ↓   | Forward / back                                 |
+| ← / →   | Turn left / right                              |
+| `.`     | Stop                                           |
 | C       | Toggle circle mode (constant-curvature loop)   |
-| F       | Toggle figure-8 mode (sinusoidal steering)     |
+| F       | Toggle figure-8 mode (alternating steering)    |
 | Esc     | Quit                                           |
 
-Any WASD or Space press cancels the autonomous mode.
+Any arrow or `.` press cancels the autonomous mode. The arrow keys keep the drone pilot's WASD/QE/ZX keys free, so `limo-teleop` and `mpc-pilot` can run side by side.
 
 ### Autonomous patterns
 
@@ -95,7 +95,7 @@ When the landing platform is physically mounted on the LIMO, switch the topic:
 uv run limo-teleop --mqtt-topic rb/landing
 ```
 
-This makes the LIMO a drop-in moving target for `hardware/mpc_teleop_landing.py` without changes to the drone-side code.
+This makes the LIMO a drop-in moving target for `mpc-pilot` ([`hardware/mpc_pilot.py`](../hardware/mpc_pilot.py)) without changes to the drone-side code.
 
 ## Wire format (for debugging without the client)
 
@@ -114,14 +114,8 @@ nc -u <LIMO_IP> 12346
 
 ## Chassis modes
 
-LIMOs have differential and Ackermann chassis modes. In **differential**, `steering` is interpreted as angular velocity (rad/s); in **Ackermann**, as wheel angle (rad). The `C` and `F` trajectory formulas assume **Ackermann** because that's what we observed on the ME416 robots. If the robot you're using is in differential mode, the circles will be wrongly-sized — tell me and we'll add a mode flag.
+LIMOs have differential and Ackermann chassis modes. In **differential**, `steering` is interpreted as angular velocity (rad/s); in **Ackermann**, as wheel angle (rad). The `C` and `F` trajectory formulas assume **Ackermann** because that's what we observed on the ME416 robots. If the robot you're using is in differential mode, the circles will be the wrong size; there is no chassis-mode flag yet.
 
 ## Registry
 
-| ID   | IP             | Notes                 |
-|------|----------------|-----------------------|
-| 793  | 172.16.2.92    | From class sample     |
-| 809  | 172.16.1.43    | Tested, working       |
-| 814  | 172.16.1.136   | Not ME416-tagged      |
-
-Add new robots in [registry.py](registry.py).
+Robot IDs (the number on the chassis) map to their lab-network IPs in [registry.py](registry.py); `DEFAULT_LIMO` is the one used without `--limo`. Add new robots there.
