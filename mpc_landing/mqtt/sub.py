@@ -3,10 +3,11 @@
 
 import paho.mqtt.client as mqtt
 
+from mpc_landing.config import MQTT_BROKER, MQTT_PORT
 from mpc_landing.mqtt.parser import RigidBodyTracker
 
-BROKER = "rasticvm.internal"
-PORT = 1883
+BROKER = MQTT_BROKER
+PORT = MQTT_PORT
 TOPIC = "rb/crazyflie"
 
 tracker = RigidBodyTracker()

@@ -6,7 +6,7 @@ T toggling autonomous tracking of the OptiTrack rigid body published as
 Manual mode (default):
     WASD move target in XZ, Z/X adjust altitude, Q/E adjust target yaw.
 Tracking mode (toggle with T):
-    Drone holds 1 m above the landing object and yaws to match its heading.
+    Drone holds 0.5 m above the landing object and yaws to match its heading.
     Q/E are ignored until tracking is toggled off again.
 Landing mode (toggle with L):
     Drone descends onto the landing object at 0.3 m/s and yaws to match its
@@ -20,7 +20,7 @@ Press SPACE to take off (or re-takeoff after landing), T/L to toggle
 tracking/landing, Esc to stop.
 
 Usage:
-    uv run python hardware/mpc_pilot.py
+    uv run mpc-pilot
 """
 
 import json
@@ -42,6 +42,7 @@ import paho.mqtt.client as mqtt
 
 from mpc_landing import MPCController, MPCConfig
 from mpc_landing.boundary import ARENA_BOUNDS
+from mpc_landing.config import MQTT_BROKER, MQTT_PORT
 from mpc_landing.mqtt.parser import RigidBodyTracker
 from mpc_landing.guidance import (
     APPROACH_CONE_BASE_RADIUS_M,
@@ -75,8 +76,6 @@ TARGET = [0.0, HOVER_ALTITUDE, 0.0]
 TARGET_YAW = 0.0  # radians, OptiTrack frame (CCW+)
 YAW_SPEED = np.radians(60.0)  # rad/s while Left/Right held
 
-MQTT_BROKER = "rasticvm.internal"
-MQTT_PORT = 1883
 DRONE_TOPIC = "rb/crazyflie"
 TRACKED_OBJECT_TOPIC = "rb/landing"
 TRACKED_OBJECT_NAME = "landing"

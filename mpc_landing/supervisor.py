@@ -10,10 +10,11 @@ from threading import Lock
 import paho.mqtt.client as mqtt
 
 from mpc_landing.boundary import check_boundary
+from mpc_landing.config import MQTT_BROKER, MQTT_PORT
 from mpc_landing.mqtt.parser import RigidBodyTracker
 
-BROKER = "rasticvm.internal"
-PORT = 1883
+BROKER = MQTT_BROKER
+PORT = MQTT_PORT
 TOPIC = "rb/crazyflie"
 STALE_TIMEOUT = 2.0  # seconds without position update before forced disarm
 AIRBORNE_ALT = 0.3  # metres (Y axis) — boundary checking starts after takeoff

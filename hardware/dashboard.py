@@ -21,13 +21,14 @@ import vtk
 from scipy.spatial.transform import Rotation
 
 from mpc_landing.boundary import ARENA_BOUNDS
+from mpc_landing.config import MQTT_BROKER, MQTT_PORT
 from mpc_landing.mqtt.parser import MQTTRigidBody, RigidBodyTracker
 
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
-BROKER = "rasticvm.internal"
-PORT = 1883
+BROKER = MQTT_BROKER
+PORT = MQTT_PORT
 DRONE_TOPIC = "rb/crazyflie"
 LANDING_TOPIC = "rb/landing"
 MPC_TARGET_TOPIC = "mpc/target"

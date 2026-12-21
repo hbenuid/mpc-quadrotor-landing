@@ -11,10 +11,11 @@ import time
 
 import paho.mqtt.client as mqtt
 
+from mpc_landing.config import MQTT_BROKER, MQTT_PORT
 from mpc_landing.mqtt.parser import MQTTRigidBody, RigidBodyTracker
 
-DEFAULT_BROKER = "rasticvm.internal"
-DEFAULT_MQTT_PORT = 1883
+DEFAULT_BROKER = MQTT_BROKER
+DEFAULT_MQTT_PORT = MQTT_PORT
 
 
 def topic_for(limo_id: str) -> str:
