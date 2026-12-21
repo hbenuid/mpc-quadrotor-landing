@@ -10,7 +10,7 @@ import plot_flight
 
 FLIGHT = (
     Path(__file__).resolve().parent.parent
-    / "data/flights/2026-04-30/teleop_20260430_174248"
+    / "data/flights/2026-04-30_transition-2s/teleop_20260430_174248"
 )
 
 

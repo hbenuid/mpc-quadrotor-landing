@@ -14,7 +14,7 @@ solve-time distribution over every logged control tick.
 
 Usage:
     uv run landing-stats                            # every flight under logs/
-    uv run landing-stats data/flights/2026-04-30    # the bundled flight session
+    uv run landing-stats data/flights/2026-04-30_transition-2s    # bundled flights, current code
 """
 
 from __future__ import annotations
