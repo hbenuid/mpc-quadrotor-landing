@@ -1,12 +1,19 @@
+# Python
 __pycache__/
 *.pyc
 *.egg-info/
 build/
-install/
-log/
-*.csv
-.DS_Store
 .venv/
-.codex
-cache/
+.pytest_cache/
+
+# Runtime output: flight logs (mpc-pilot) and the cflib TOC cache
 logs/
+cache/
+*.csv
+# ...except the flight data committed for the README results
+!data/flights/**/*.csv
+
+# Local tool and editor files
+.DS_Store
+.claude/settings.local.json
+.codex

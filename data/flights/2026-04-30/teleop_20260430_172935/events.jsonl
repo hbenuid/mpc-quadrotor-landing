@@ -1,0 +1,7 @@
+{"t": 3.479200131550897e-05, "kind": "takeoff_start", "hover_pwm": 45000, "duration_s": 1.5}
+{"t": 1.5099790420008503, "kind": "takeoff_complete", "y": -0.0003}
+{"t": 6.037604541999826, "kind": "mode_change", "from_mode": "M", "to_mode": "L*"}
+{"t": 8.787884625000515, "kind": "mode_change", "from_mode": "L*", "to_mode": "L"}
+{"t": 11.94132216700018, "kind": "touchdown", "y": 0.247, "pad_y": 0.2223, "ramp_duration_s": 0.5, "start_thrust": 43595}
+{"t": 12.445277833001455, "kind": "motors_off", "y": 0.247}
+{"t": 12.445367166999858, "kind": "ready_for_takeoff", "target": [-1.7217, 1.0, -0.5218]}

@@ -1,0 +1,3 @@
+{"t": 2.3292001060326584e-05, "kind": "takeoff_start", "hover_pwm": 45000, "duration_s": 1.5}
+{"t": 1.5064731670008769, "kind": "takeoff_complete", "y": 0.0065}
+{"t": 6.291759875000935, "kind": "mode_change", "from_mode": "M", "to_mode": "L*"}

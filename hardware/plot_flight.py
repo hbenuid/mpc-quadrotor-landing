@@ -1,12 +1,14 @@
 """Flight-log plotter for MPC report figures.
 
 Reads one logs/teleop_YYYYMMDD_HHMMSS/ directory and emits vector
-PDFs into a ``plots/`` sub-directory, plus a summary.txt with headline
-numbers.
+PDFs (or PNGs) into a ``plots/`` sub-directory, plus a summary.txt with
+headline numbers.
 
 Usage:
-    uv run plot-flight                    # most recent flight
-    uv run plot-flight <log-dir>          # specific flight
+    uv run plot-flight                          # most recent flight
+    uv run plot-flight <log-dir>                # specific flight
+    uv run plot-flight <log-dir> --format png   # raster figures (e.g. for a README)
+    uv run plot-flight <log-dir> --out-dir DIR  # write somewhere other than <log-dir>/plots
 """
 
 from __future__ import annotations
@@ -26,6 +28,12 @@ import numpy as np  # noqa: E402
 
 
 LOGS_DIR = Path(__file__).resolve().parent.parent / "logs"
+
+# Must match MAX_TILT_DEG in mpc_pilot.py (the post-MPC roll/pitch clip).
+MAX_TILT_DEG = 20.0
+
+# Output format for figures; set from --format in main().
+_FIG_FORMAT = "pdf"
 
 _EVENT_KINDS = {
     "takeoff_complete",
@@ -125,8 +133,13 @@ def _style(ax) -> None:
     ax.grid(True, linestyle=":", alpha=0.5)
 
 
-def _save(fig, path: Path) -> None:
-    fig.savefig(path, format="pdf", bbox_inches="tight")
+def _save(fig, stem: Path) -> None:
+    fig.savefig(
+        stem.with_suffix(f".{_FIG_FORMAT}"),
+        format=_FIG_FORMAT,
+        bbox_inches="tight",
+        dpi=150,
+    )
     plt.close(fig)
 
 
@@ -190,7 +203,7 @@ def plot_position_tracking(csv_data: dict, events: list, out: Path) -> None:
         fontsize=10,
     )
     fig.tight_layout(rect=(0, 0, 1, 0.94))
-    _save(fig, out / "01_position_tracking.pdf")
+    _save(fig, out / "01_position_tracking")
 
 
 def plot_control_output(csv_data: dict, events: list, out: Path) -> None:
@@ -225,8 +238,14 @@ def plot_control_output(csv_data: dict, events: list, out: Path) -> None:
         _style(ax)
 
     actuator_panels = [
-        ("Roll Command (deg)", "roll", 15, "Tilt Limit (±15°)", True),
-        ("Pitch Command (deg)", "pitch", 15, None, True),
+        (
+            "Roll Command (deg)",
+            "roll",
+            MAX_TILT_DEG,
+            f"Tilt Limit (±{MAX_TILT_DEG:g}°)",
+            True,
+        ),
+        ("Pitch Command (deg)", "pitch", MAX_TILT_DEG, None, True),
         ("Thrust Command (PWM)", "thrust", 65535, "PWM Maximum (65535)", False),
     ]
     for ax, (ylab, col, limit_val, limit_label, symmetric) in zip(
@@ -260,7 +279,7 @@ def plot_control_output(csv_data: dict, events: list, out: Path) -> None:
         fontsize=10,
     )
     fig.tight_layout(rect=(0, 0, 1, 0.94))
-    _save(fig, out / "02_commands.pdf")
+    _save(fig, out / "02_commands")
 
 
 def plot_disturbance(csv_data: dict, events: list, out: Path) -> None:
@@ -272,7 +291,7 @@ def plot_disturbance(csv_data: dict, events: list, out: Path) -> None:
     ax.set_title("Offset-free MPC vertical disturbance estimate")
     _draw_event_lines(ax, events)
     _style(ax)
-    _save(fig, out / "03_disturbance_estimate.pdf")
+    _save(fig, out / "03_disturbance_estimate")
 
 
 def _rms(a: np.ndarray) -> float:
@@ -334,7 +353,76 @@ def plot_tracking_error(csv_data: dict, events: list, out: Path) -> None:
     _draw_event_lines(ax, events)
     _style(ax)
 
-    _save(fig, out / "04_tracking_error.pdf")
+    _save(fig, out / "04_tracking_error")
+
+
+_MODE_STYLE = {
+    "M": ("0.55", "Manual"),
+    "L*": ("C1", "Landing, outside cone (hold altitude)"),
+    "L": ("C0", "Landing, inside cone (descend)"),
+    "T": ("C2", "Tracking"),
+}
+
+
+def _mode_segments(mode: np.ndarray):
+    """Yield (mode, start_idx, stop_idx) runs of constant flight mode."""
+    start = 0
+    for i in range(1, len(mode) + 1):
+        if i == len(mode) or mode[i] != mode[start]:
+            yield mode[start], start, i
+            start = i
+
+
+def plot_trajectory_overview(csv_data: dict, events: list, out: Path) -> None:
+    """Top-down drone vs. pad paths, plus drone height above the pad."""
+    t = csv_data["t"]
+    mode = csv_data["mode"] if "mode" in csv_data else np.full(len(t), "M", dtype=object)
+    fig, (ax_map, ax_alt) = plt.subplots(
+        1, 2, figsize=(13, 5), gridspec_kw={"width_ratios": [1, 1.3]}
+    )
+
+    # Top-down view: OptiTrack Z (right) horizontal, X (forward) vertical.
+    ax_map.plot(
+        csv_data["pad_z"], csv_data["pad_x"], color="C4", linewidth=2.5, alpha=0.5,
+        label="Landing pad (on LIMO)",
+    )
+    seen: set[str] = set()
+    for m, i0, i1 in _mode_segments(mode):
+        color, label = _MODE_STYLE.get(m, ("k", str(m)))
+        sl = slice(i0, min(i1 + 1, len(t)))  # overlap one sample so segments join
+        ax_map.plot(
+            csv_data["pz"][sl], csv_data["px"][sl], color=color, linewidth=1.6,
+            label=f"Drone: {label}" if m not in seen else None,
+        )
+        seen.add(m)
+    for ev in events:
+        if ev.get("kind") != "touchdown":
+            continue
+        j = int(np.searchsorted(t, ev["t"], side="right")) - 1
+        if j >= 0:
+            ax_map.plot(csv_data["pz"][j], csv_data["px"][j], "k*", markersize=12,
+                        label="Touchdown")
+    ax_map.set_xlabel("z, lateral (m)")
+    ax_map.set_ylabel("x, forward (m)")
+    ax_map.set_aspect("equal", adjustable="datalim")
+    ax_map.set_title("Top-down paths")
+    ax_map.legend(fontsize=8, loc="best")
+    _style(ax_map)
+
+    height = csv_data["py"] - csv_data["pad_y"]
+    for m, i0, i1 in _mode_segments(mode):
+        color, _ = _MODE_STYLE.get(m, ("k", str(m)))
+        ax_alt.axvspan(t[i0], t[min(i1, len(t) - 1)], color=color, alpha=0.12, linewidth=0)
+    ax_alt.plot(t, height, color="C3", linewidth=1.5, label="Drone height above pad")
+    ax_alt.axhline(0.0, color="0.3", linewidth=0.8)
+    ax_alt.set_xlabel("Time (s)")
+    ax_alt.set_ylabel("Height above pad (m)")
+    ax_alt.set_title("Descent (background: flight mode)")
+    _draw_event_lines(ax_alt, [e for e in events if e.get("kind") == "touchdown"])
+    _style(ax_alt)
+
+    fig.tight_layout()
+    _save(fig, out / "05_trajectory_overview")
 
 
 def write_summary(csv_data: dict, events: list, infeasible: list, out: Path) -> None:
@@ -369,13 +457,26 @@ def write_summary(csv_data: dict, events: list, infeasible: list, out: Path) -> 
 
 
 def main() -> None:
+    global _FIG_FORMAT
+
     ap = argparse.ArgumentParser(description="Plot an MPC flight log for a report.")
     ap.add_argument(
         "log_dir",
         nargs="?",
         help="path to a logs/teleop_* directory (default: most recent)",
     )
+    ap.add_argument(
+        "--format",
+        choices=("pdf", "png", "svg"),
+        default="pdf",
+        help="figure file format (default: pdf)",
+    )
+    ap.add_argument(
+        "--out-dir",
+        help="where to write figures and summary.txt (default: <log-dir>/plots)",
+    )
     args = ap.parse_args()
+    _FIG_FORMAT = args.format
 
     log_dir = resolve_log_dir(args.log_dir)
     print(f"Plotting flight log: {log_dir}")
@@ -384,16 +485,17 @@ def main() -> None:
     events = load_jsonl(log_dir / "events.jsonl")
     infeasible = load_jsonl(log_dir / "infeasible.jsonl")
 
-    plots_dir = log_dir / "plots"
-    plots_dir.mkdir(exist_ok=True)
+    plots_dir = Path(args.out_dir).expanduser() if args.out_dir else log_dir / "plots"
+    plots_dir.mkdir(parents=True, exist_ok=True)
 
     plot_position_tracking(csv_data, events, plots_dir)
     plot_control_output(csv_data, events, plots_dir)
     plot_disturbance(csv_data, events, plots_dir)
     plot_tracking_error(csv_data, events, plots_dir)
+    plot_trajectory_overview(csv_data, events, plots_dir)
     write_summary(csv_data, events, infeasible, plots_dir)
 
-    print(f"Wrote 4 PDFs and summary.txt to {plots_dir}")
+    print(f"Wrote 5 {_FIG_FORMAT.upper()} figures and summary.txt to {plots_dir}")
 
 
 if __name__ == "__main__":

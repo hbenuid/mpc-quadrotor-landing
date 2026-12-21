@@ -1,0 +1,6 @@
+{"t": 2.895800025726203e-05, "kind": "takeoff_start", "hover_pwm": 45000, "duration_s": 1.5}
+{"t": 1.5085495420007646, "kind": "takeoff_complete", "y": 0.2434}
+{"t": 6.865024667000398, "kind": "mode_change", "from_mode": "M", "to_mode": "L*"}
+{"t": 8.858423333000246, "kind": "mode_change", "from_mode": "L*", "to_mode": "L"}
+{"t": 10.84215229199981, "kind": "mode_change", "from_mode": "L", "to_mode": "L*"}
+{"t": 11.053472916999453, "kind": "mode_change", "from_mode": "L*", "to_mode": "L"}
